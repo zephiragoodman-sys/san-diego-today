@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';import{readFileSync}from'node:fs';import{onDay,openState,beachDay,weekday}from'./logic.js';
+import assert from 'node:assert/strict';import{readFileSync}from'node:fs';import{onDay,openState,beachDay,weekday,asOption,nextQuestion,surprise,QUESTIONS}from'./logic.js';
 const J=n=>JSON.parse(readFileSync(new URL(`data/${n}.json`,import.meta.url))),ev=J('events'),wk=J('weekly'),pl=J('places'),ve=J('venues');
 for(const e of ev){assert.match(e.date,/^\d{4}-\d\d-\d\d$/,e.title);assert.match(e.start,/^\d\d:\d\d$/,e.title);assert.match(e.url,/^https:/,e.title);if(e.venue)assert(ve[e.venue],e.venue)}
 for(const w of wk)assert(ve[w.venue],w.venue);
@@ -10,4 +10,11 @@ const n=(x,t)=>onDay(x,ev,wk).filter(e=>e.title.includes(t)).length;
 assert.equal(n('2026-12-16','Young Lions'),1);assert.equal(n('2026-12-20','Farmers Market'),1);assert.equal(n('2026-12-22','Collective'),1);assert.equal(n('2026-12-15','Collective'),0);assert.equal(n('2027-04-07','Young Lions'),1);assert.equal(weekday('2026-12-15'),2);
 const H=(f,w,c,r)=>[...Array(8)].map((_,i)=>({hour:9+i,feels:f,wind:w,cloud:c,rain:r}));
 assert.equal(beachDay(H(75,6,10,0),68).verdict,'yes');assert.equal(beachDay(H(60,6,10,0),68).verdict,'maybe');assert.equal(beachDay(H(52,6,10,0),68).verdict,'no');assert.equal(beachDay(H(75,6,10,80),68).verdict,'maybe');assert.equal(beachDay(H(75,6,90,80),68).verdict,'no');assert.equal(beachDay(H(75,6,10,0),68,true).verdict,'no');assert.equal(beachDay([],68).verdict,'none');
+assert.equal(n('2027-01-06','telescope'),1);assert.equal(n('2027-01-13','telescope'),0);assert.equal(n('2026-12-17','contemporary'),1);assert.equal(n('2027-01-10','contemporary'),1);
+// Every path through the chooser must end, and no answer may lead to nothing.
+let paths=0;
+for(let i=0;i<30;i++){const d=new Date(Date.UTC(2026,11,15+i,12)).toISOString().slice(0,10),all=onDay(d,ev,wk).filter(e=>!e.tags.includes('Family')&&!e.tags.includes('Meetings')).map(asOption);assert(all.length,d);assert.equal(new Set(all.map(o=>o.id)).size,all.length,'duplicate on '+d);
+ for(const hour of[null,12,19]){const go=(p,a)=>{assert(p.length);assert(a.length<=5);const q=nextQuestion(p,a,hour);if(!q){paths++;return}assert(q.opts.length>1);for(const o of q.opts)go(o.left,[...a,q.id]);go(p,[...a,q.id])};go(all,[])}
+ const s=surprise(all,[],18);if(s){assert(s.know);assert.notEqual(surprise(all,[s.id],18)?.id,s.id)}}
+console.log('Chooser paths checked:',paths);
 console.log('All checks pass:',ev.length,'events,',wk.length,'weekly,',pl.length,'places');

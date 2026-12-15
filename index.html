@@ -6,10 +6,12 @@
 <header><h1>San Diego Today</h1><div id="days" role="group" aria-label="Choose a day"></div></header>
 <main>
 <section id="v-today">
+ <button id="go" type="button">Not sure? Help me choose</button>
  <div id="beach" class="beach" aria-live="polite"></div>
  <details class="set"><summary>Beach settings</summary><label for="spot">Beach</label><select id="spot"></select><p>Warm enough for me: <b id="want"></b></p><div class="step"><button id="cool" type="button">Cooler</button><button id="warm" type="button">Warmer</button></div></details>
  <div class="row"><h2>A plan</h2><button id="mix" type="button">Try another</button></div><div id="plan"></div>
 </section>
+<section id="v-pick" hidden aria-live="polite"></section>
 <section id="v-do" hidden><h2>To do</h2><input id="q" type="search" autocomplete="off" placeholder="Search every date and place" aria-label="Search every date and place"><div id="tags" class="chips" role="group" aria-label="Filter events"></div><div id="dos"></div></section>
 <section id="v-eat" hidden><h2>Eat</h2><p class="soft">Tap the heart to keep a place at the top. Hearts are saved on this phone.</p><div id="eats"></div></section>
 <section id="v-map" hidden><h2>Map</h2><div id="map" role="region" aria-label="Map of the day"></div><p class="key"><i style="--p:#c8174f"></i>To do <i style="--p:#b85c00"></i>Open to eat <i style="--p:#0a7a8f"></i>Beach</p></section>

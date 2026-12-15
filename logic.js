@@ -12,7 +12,7 @@ export function onDay(date,events,weekly){
     if(w.day!=wd||(w.weeks&&!w.weeks.includes(nth)))continue;
     if(a.some(e=>e.venue==w.venue&&Math.abs(num(e.start)-num(w.start))<.6))continue;
     const hol=['12-24','12-25','12-31','01-01'].includes(date.slice(5));
-    a.push({...w,date,note:hol?'Usually on, but it’s a holiday. Check first.':'Regular night. Check first.'});
+    a.push({...w,date,note:hol?'It’s a holiday, so this may be off. Check first.':w.note||'Regular event. Check first.'});
   }
   return a.sort((x,y)=>x.start.localeCompare(y.start));
 }
@@ -47,3 +47,33 @@ export function beachDay(hours,want,danger=false){
   if(peak<want)why.push(`it only feels like ${Math.round(peak)}° at best`);if(avg('wind')>12)why.push('it’s breezy');if(avg('cloud')>70)why.push('it’s mostly cloudy');if(S.some(h=>h.rain>=40))why.push('rain is likely');
   return{verdict:!S.length?'none':danger?'no':good?'yes':ok?'maybe':'no',from:w&&w[0].hour,to:w&&w.at(-1).hour+1,hours:S,why};
 }
+
+// ---- Help me choose ----
+// Each option is {id, title, sub, kind, mood, free, start, know}. start is an hour, or null for any time.
+export const asOption=e=>{const t=e.tags,has=x=>t.includes(x),s=num(e.start);return{id:'e:'+e.title+e.start,title:e.title,sub:e.place,url:e.url,note:e.note,venue:e.venue,start:s,end:e.end?num(e.end):null,free:has('Free')||has('Markets'),know:!!e.know||(has('Free')&&has('Jazz')),
+  kind:has('Jazz')||has('Shows')?'music':has('Outdoors')?'outside':has('Art')?'art':'browse',sort:!has('Jazz')&&!has('Shows')?null:/symphony|jacobs music|balboa theatre|humphreys|chapel|conrad|organ/i.test(e.place)?'big':has('Jazz')?'club':'fun',cuisine:null,mood:e.mood||(has('Markets')||/jam|dj|revue|market|contest|car show/i.test(e.title+e.place)?'lively':'calm')}};
+export const QUESTIONS=[
+ {id:'kind',ask:'What sounds good?',opts:[['Something to eat',o=>o.kind=='food'||o.kind=='treat'],['Music or a show',o=>o.kind=='music'],['Being outside',o=>o.kind=='outside'],['Art or a wander',o=>o.kind=='art'||o.kind=='browse']]},
+ {id:'food',ask:'How hungry are you?',opts:[['Hungry, a real meal',o=>o.kind=='food'],['Just coffee or a treat',o=>o.kind=='treat']],only:o=>o.kind=='food'||o.kind=='treat'},
+ {id:'cuisine',ask:'What are you craving?',only:o=>o.kind=='food',by:'cuisine'},
+ {id:'sort',ask:'What kind of night?',only:o=>o.kind=='music',opts:[['Jazz, up close',o=>o.sort=='club'],['A proper concert',o=>o.sort=='big'],['Comedy, drag or dancing',o=>o.sort=='fun']]},
+ {id:'mood',ask:'What’s your energy like?',opts:[['Low, keep it calm',o=>o.mood=='calm'],['Up for something lively',o=>o.mood=='lively']]},
+ {id:'free',ask:'Spending money?',opts:[['Keep it free',o=>o.free],['Happy to spend',o=>!o.free]]},
+ {id:'when',ask:'When do you want to go?',opts:[['Daytime',o=>o.start!=null&&o.start<17],['Evening',o=>o.start!=null&&o.start>=17],['Whenever',o=>o.start==null]]},
+ {id:'clock',ask:'What time suits you?',only:o=>o.start>=17,opts:[['Early, before 7',o=>o.start<19],['Around 7 to 8',o=>o.start>=19&&o.start<20],['Late, 8 or after',o=>o.start>=20]]},
+ {id:'far',ask:'How far will you go?',only:o=>o.near!=null,opts:[['Stay near Hillcrest',o=>o.near],['I’ll travel',o=>!o.near]]},
+ {id:'soon',ask:'How soon?',opts:[['Right now',(o,h)=>o.start==null||o.start<=h+.75],['Later on',(o,h)=>o.start!=null&&o.start>h+.75]],live:true}];
+// Within about 2.5 miles of central Hillcrest.
+export const isNear=at=>at?Math.hypot((at[0]-32.748)*69,(at[1]+117.16)*58)<2.5:null;
+// Picks the question that splits what is left most evenly. Answers that fit nothing are never offered.
+export function nextQuestion(pool,asked,hour=null){
+  if(pool.length<2||asked.length>=5)return null;let best=null;
+  for(const q of QUESTIONS){if(asked.includes(q.id)||(q.live&&hour==null)||(q.id=='when'&&hour!=null)||(q.only&&!pool.every(q.only)))continue;
+    const list=q.by?[...new Set(pool.map(o=>o[q.by]))].map(c=>[c,o=>o[q.by]==c]):q.opts,opts=list.map(([label,f])=>({label,left:pool.filter(o=>f(o,hour))})).filter(o=>o.left.length);
+    if(opts.length<2)continue;const score=opts.reduce((n,o)=>n+o.left.length**2,0)/pool.length;
+    if(q.id=='kind')return{id:q.id,ask:q.ask,opts};if(score<pool.length&&(!best||score<best.score))best={id:q.id,ask:q.ask,opts,score}}
+  return best;
+}
+// Something they may not know about, preferring the soonest, skipping what was already shown.
+export const surprise=(all,seen,hour)=>all.filter(o=>o.know&&!seen.includes(o.id)).sort((a,b)=>(a.rank||0)-(b.rank||0)||Math.abs((a.start??hour)-hour)-Math.abs((b.start??hour)-hour))[0]||null;
+export const rankFinal=p=>[...p].sort((a,b)=>(b.fav||0)-(a.fav||0)||(b.know-a.know)||(a.start??99)-(b.start??99));

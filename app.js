@@ -1,11 +1,11 @@
-import{addDays,weekday,clock,num,onDay,openState,beachDay}from'./logic.js';
+import{addDays,weekday,clock,num,onDay,openState,beachDay,asOption,nextQuestion,surprise,rankFinal,isNear}from'./logic.js';
 const CHECKED='December 14, 2026',TIDE='9410230'; // NOAA station at La Jolla
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('sdt-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('sdt-'+k,JSON.stringify(v))}catch{}}};
 const now=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{date:`${p.year}-${p.month}-${p.day}`,hour:+p.hour+p.minute/60}};
-const fmt=(d,o)=>new Date(d+'T12:00Z').toLocaleDateString('en-US',{timeZone:'UTC',...o}),json=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error(r.status);return r.json()};
+const fmt=(d,o)=>new Date(d+'T12:00Z').toLocaleDateString('en-US',{timeZone:'UTC',...o}),json=async(u,again=true)=>{try{const r=await fetch(u,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error(r.status);return await r.json()}catch(e){if(!again)throw e;await new Promise(f=>setTimeout(f,1500));return json(u,false)}};
 const load=n=>json(`data/${n}.json`);
-let day=now().date,tab='today',tag='All',seed=0,wx=null,wxErr=false,map,layer,data;
+let sand=null,pick=null,day=now().date,tab='today',tag='All',seed=0,wx=null,wxErr=false,map,layer,data;
 const today=()=>day==now().date,maps=(n,a)=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(n+' '+a+' San Diego');
 const hearts=()=>store.get('hearts',{}),fav=p=>hearts()[p.name]??p.favorite;
 const left=()=>onDay(day,data.events,data.weekly).filter(e=>!today()||(e.end?num(e.end):num(e.start)+1)>now().hour);
@@ -28,12 +28,14 @@ async function weather(){
 }
 const scene=v=>`<svg viewBox="0 0 400 150" role="img" aria-label="Beach chair under an umbrella by the sea"><path fill="${v=='no'||v=='none'?'#cfdde2':'#bfe6f3'}" d="M0 0h400v150H0z"/>${v=='no'||v=='none'?'':`<circle cx="322" cy="38" r="21" fill="#ffc93c"/>`}${v=='yes'?'':`<path fill="#fff" d="M258 58h96a17 17 0 0 0-19-24 29 29 0 0 0-53 3 17 17 0 0 0-24 21z"/>`}<path fill="#2c9db3" d="M0 78h400v40H0z"/><path stroke="#fff" stroke-width="3" opacity=".7" d="M20 90h46M120 98h34M250 89h52M335 100h40"/><path fill="#f6dfb3" d="M0 112q110-16 210-4t190-4v46H0z"/><path stroke="#7b5230" stroke-width="5" d="m150 138-18-104"/><path fill="#c8174f" d="M52 62Q70 14 128 12q58-4 82 36z"/><path fill="#fff" d="M91 55q8-32 37-43 26 14 43 40z"/><path fill="none" stroke="#14272e" stroke-width="4" stroke-linecap="round" d="m180 142 44-34M184 108l44 34M176 110h44"/><path fill="none" stroke="#f08a24" stroke-width="9" stroke-linecap="round" d="m180 110 42 2 24-42"/></svg>`;
 function beach(){
+  sand=null;
   if(!wx)return scene('none')+`<div class="bt"><h2>${wxErr?'No forecast right now':'Checking the beach'}</h2><p>${wxErr?'The weather service didn’t answer. Check your connection, then reopen the app.':'Getting sun, wind and tides.'}</p></div>`;
   const h=wx.f.hourly,n=now(),sun=wx.f.daily.sunset[wx.f.daily.time.indexOf(day)],end=sun?num(sun.slice(11)):17,rows=[];
   h.time.forEach((t,i)=>{const H=+t.slice(11,13);if(t.slice(0,10)==day&&H>=9&&H+1<=end+.5&&(!today()||H+1>n.hour)&&h.temperature_2m[i]!=null)rows.push({hour:H,temp:h.temperature_2m[i],feels:h.apparent_temperature[i],wind:h.wind_speed_10m[i],cloud:h.cloud_cover[i],rain:h.precipitation_probability[i]??0,uv:h.uv_index[i]??0})});
   const al=(wx.a?.features||[]).map(f=>f.properties).filter(a=>a.status=='Actual'&&(a.onset||a.effective||'').slice(0,10)<=day&&(a.ends||a.expires||'9').slice(0,10)>=day),bad=al.some(a=>/Tsunami|Severe Thunderstorm|Tornado|High Wind Warning|Flood Warning|Hurricane|Tropical Storm/i.test(a.event));
   const want=store.get('want',68),r=beachDay(rows,want,bad);
   if(r.verdict=='none')return scene('none')+`<div class="bt"><h2>Beach time is over for today</h2><p>Tap tomorrow above to see how it looks.</p></div>`;
+  sand={verdict:r.verdict,from:r.from,to:Math.min(r.to??end,end),end,cloud:rows.at(-1)?.cloud??100};
   const win=r.from!=null?`${clock(r.from)} to ${clock(Math.min(r.to,end))}`:'',in_=r.hours.filter(x=>r.from==null||(x.hour>=r.from&&x.hour<r.to)),mx=k=>Math.max(...in_.map(x=>x[k])),mid=k=>in_.reduce((a,x)=>a+x[k],0)/in_.length;
   const why=r.why.length?r.why.join(', and ').replace(/, and (?=.*, and )/g,', '):'';
   const head={yes:'Yes, bring the beach chair',maybe:'Maybe, bring a layer',no:'Not a beach-chair day'}[r.verdict],sub=bad?'There’s a weather warning for this beach.':r.verdict=='no'?(why?why[0].toUpperCase()+why.slice(1)+'.':'No two comfortable hours in a row.'):`Best from ${win}${r.verdict=='maybe'&&why?', but '+why:''}.`;
@@ -72,11 +74,48 @@ function draw(){
   const t=now().date;if(day<t)day=t;
   $('days').innerHTML=[...Array(7)].map((_,i)=>{const d=addDays(t,i);return`<button type="button" data-d="${d}" aria-pressed="${d==day}">${i?fmt(d,{weekday:'short'}):'Today'}<small>${fmt(d,{month:'short',day:'numeric'})}</small></button>`}).join('');
   $('beach').innerHTML=beach();$('want').textContent=store.get('want',68)+'°';$('plan').innerHTML=plan();
-  const tg=['All','Jazz','Shows','Free','Markets','Family','Community','Meetings'];$('tags').innerHTML=tg.map(x=>`<button type="button" aria-pressed="${x==tag}">${x}</button>`).join('');$('dos').innerHTML=dos();$('eats').innerHTML=eats().map(food).join('');pins();
+  const tg=['All','Jazz','Shows','Free','Outdoors','Art','Markets','Family','Community','Meetings'];$('tags').innerHTML=tg.map(x=>`<button type="button" aria-pressed="${x==tag}">${x}</button>`).join('');$('dos').innerHTML=dos();$('eats').innerHTML=eats().map(food).join('');pins();if(tab=='pick'&&(!pick||!pick.trail.length&&!pick.end)){pick=fresh();choose()}
 }
-const show=v=>{tab=v;for(const x of['today','do','eat','map'])$('v-'+x).hidden=x!=v;for(const b of document.querySelectorAll('nav button'))b.dataset.v==v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0);pins()};
+// ---- Help me choose ----
+function options(){
+  const out=left().filter(e=>!e.tags.includes('Meetings')&&!e.tags.includes('Family')).map(x=>({...asOption(x),near:isNear(data.venues[x.venue])})),h=now().hour,t0=today();
+  for(const p of data.places){const s=st(p);if(s.state!='open')continue;const r=(p.hours[weekday(day)]||[]).find(([a,b])=>!t0||b>h);out.push({id:'p:'+p.name,title:p.name,sub:`${p.kind}. ${p.address}, ${p.area}`,open:s.text,url:p.url,at:p,note:p.note,kind:/coffee|dessert|bakery/i.test(p.kind)?'treat':'food',mood:/late night|shared plates|mediterranean/i.test(p.kind)?'lively':'calm',free:false,start:s.now?null:r?r[0]:null,fav:fav(p)?1:0,know:false,near:isNear(p.at),cuisine:p.kind.split(',')[0]})}
+  const b=wx?.beach;if(sand&&b){const q=data.beaches.find(x=>x.name==b);
+    if(sand.verdict!='no'&&sand.from!=null)out.push({id:'beach',title:`Beach chair at ${b}`,sub:`Best from ${clock(sand.from)} to ${clock(sand.to)}.${sand.verdict=='maybe'?' Bring a layer.':''}`,pt:q.at,kind:'outside',mood:'calm',free:true,start:sand.from,end:sand.to,know:false});
+    if(sand.cloud<80&&(!t0||h<sand.end))out.push({id:'sunset',title:`Sunset at ${b}`,sub:`The sun sets at ${clock(sand.end)}. Get there 20 minutes early.`,pt:q.at,kind:'outside',mood:'calm',free:true,start:sand.end-.35,end:sand.end+.3,know:true,rank:1});
+    const lo=(wx.t?.predictions||[]).find(x=>x.type=='L'&&x.t.slice(0,10)==day&&+x.v<=.5&&num(x.t.slice(11))>8&&num(x.t.slice(11))<sand.end&&(!t0||num(x.t.slice(11))>h-.5));
+    if(lo){const L=num(lo.t.slice(11));out.push({id:'pools',title:'Tide pools at low tide',sub:`Low tide is at ${clock(L)}, ${(+lo.v).toFixed(1)} ft. Try Dike Rock, north of Scripps Pier.`,note:'Rocks are slippery. Keep an eye on the waves and leave the animals where they are.',pt:[32.8715,-117.2533],kind:'outside',mood:'calm',free:true,start:L-.75,end:L+1,know:true,rank:-1})}}
+  return out;
+}
+const fresh=()=>{const a=options();return{all:a,pool:a,trail:[],seen:[],end:false,tip:null}};
+const spot=o=>o.pt?`https://www.google.com/maps/search/?api=1&query=${o.pt}`:o.at?maps(o.at.name,o.at.address):o.venue?maps(o.venue,''):null;
+const when=o=>o.open||(o.start==null?'Any time':o.start<=now().hour&&today()?'On now'+(o.end?', until '+clock(o.end):''):(/^(beach|pools)$/.test(o.id)?'Around ':'Starts at ')+clock(o.start));
+function choose(){
+  const v=$('v-pick'),p=pick,top=`<div class="row" style="margin-top:0"><button type="button" data-a="home">Back</button>${p.trail.length?'<button type="button" data-a="reset">Start over</button>':''}</div>${p.trail.length?`<p class="trail">${p.trail.map((t,i)=>`<button type="button" data-a="undo" data-i="${i}" aria-label="Change answer: ${esc(t.label)}">${esc(t.label)}</button>`).join('')}</p>`:''}`;
+  if(!p.all.length){v.innerHTML=top+`<h2>Nothing listed for the rest of the day</h2><p class="soft">Everything I know about is closed or over.</p><button type="button" class="big" data-a="tomorrow">Try tomorrow</button>`;return}
+  const q=p.end?null:nextQuestion(p.pool,p.trail.map(t=>t.id),today()?now().hour:null);
+  if(!q){const[o,...rest]=rankFinal(p.pool);
+    if(!o){v.innerHTML=top+`<h2>You’ve ruled out everything</h2><p class="soft">Change an answer above, or start over.</p>`;return}
+    const m=spot(o);v.innerHTML=top+`<div class="win"><p>How about this?</p><h2>${esc(o.title)}</h2><p><b>${esc(when(o))}</b>${o.free?'. Free':''}</p><p>${esc(o.sub)}</p>${o.note?`<p class="n">${esc(o.note)}</p>`:''}<div class="lk">${m?`<a class="cta" href="${esc(m)}">Directions</a>`:''}${o.url?`<a href="${esc(o.url)}">Details</a>`:''}</div></div><button type="button" class="big" data-a="no" data-o="${esc(o.id)}">Not that one</button><p class="soft">${rest.length?rest.length+(rest.length==1?' backup':' backups')+' left: '+esc(rest.slice(0,4).map(x=>x.title).join(', '))+(rest.length>4?' and more':''):'That’s the last one left.'}</p>`;return}
+  const t=p.tip;v.innerHTML=top+`<h2>${q.ask}</h2><div class="ans">${q.opts.map((o,i)=>`<button type="button" class="big" data-a="ans" data-i="${i}">${esc(o.label)}<small>${o.left.length} ${o.left.length==1?'option':'options'}</small></button>`).join('')}<button type="button" class="big any" data-a="any">Don’t mind</button></div>
+${t?`<div class="tip"><p><b>Did you know?</b></p><h3>${esc(t.title)}</h3><p>${esc(when(t))}${t.free?'. Free':''}. ${esc(t.sub)}</p><button type="button" data-a="take">Ooh, that one</button></div>`:''}
+<p class="soft">${p.pool.length} still in the running: ${esc(p.pool.slice(0,6).map(x=>x.title).join(', '))}${p.pool.length>6?' and more':''}.${wx?'':' Beach ideas will join once the forecast loads.'}</p>`;p.q=q;
+}
+const replay=tr=>{pick.pool=pick.all;pick.trail=[];pick.end=false;for(const t of tr){pick.pool=t.pool;pick.trail.push(t)}};
+const tip=()=>{const s=surprise(pick.all,pick.seen,today()?now().hour:17);pick.tip=s;if(s)pick.seen.push(s.id)};
+$('v-pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,p=pick;
+  if(a=='home'){pick=null;show('today');return}
+  if(a=='reset'){pick=fresh()}
+  if(a=='undo')replay(p.trail.slice(0,+b.dataset.i));
+  if(a=='ans'||a=='any'){const o=a=='ans'?p.q.opts[+b.dataset.i]:{label:'Don’t mind',left:p.pool};p.pool=o.left;p.trail.push({id:p.q.id,label:o.label,pool:o.left});tip()}
+  if(a=='take'){p.pool=[p.tip,...p.pool.filter(x=>x.id!=p.tip.id)].map((x,i)=>({...x,fav:i?x.fav:9}));p.end=true}
+  if(a=='no'){p.pool=p.pool.filter(x=>x.id!=b.dataset.o);p.end=true}
+  if(a=='tomorrow'){day=addDays(now().date,1);pick=null;draw();return}
+  choose();scrollTo(0,0)};
+$('go').onclick=()=>{pick=fresh();show('pick');choose()};
+const show=v=>{tab=v;for(const x of['today','pick','do','eat','map'])$('v-'+x).hidden=x!=v;for(const b of document.querySelectorAll('nav button'))b.dataset.v==(v=='pick'?'today':v)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0);pins()};
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
-$('days').onclick=e=>{const b=e.target.closest('button');if(b){day=b.dataset.d;seed=0;const x=$('days').scrollLeft;draw();$('days').scrollLeft=x}};
+$('days').onclick=e=>{const b=e.target.closest('button');if(b){day=b.dataset.d;seed=0;pick=null;const x=$('days').scrollLeft;draw();$('days').scrollLeft=x}};
 $('tags').onclick=e=>{const b=e.target.closest('button');if(b){tag=b.textContent;const x=$('tags').scrollLeft;draw();$('tags').scrollLeft=x}};
 $('q').oninput=()=>{$('dos').innerHTML=dos()};$('mix').onclick=()=>{seed++;$('plan').innerHTML=plan()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=hearts();h[b.dataset.h]=b.getAttribute('aria-pressed')!='true';store.set('hearts',h);draw()});

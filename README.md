@@ -41,6 +41,12 @@ Two good hours in a row (75 or more) is a yes. Two OK hours (50 or more) is a ma
 
 The page does not track water closures. Check [sdbeachinfo.com](https://www.sdbeachinfo.com) before swimming.
 
+## How "Help me choose" works
+
+It starts with everything still on or open that day, plus the beach, sunset and daytime low tides from the live feeds. Each question is picked to split what is left, and an answer that fits nothing is never shown. Kids' events and public meetings are left out.
+
+"Did you know?" cards come from items marked `"know": true` in `data/weekly.json` or `data/events.json`, free jazz, sunsets and low tides. It can only suggest what is in the data files or the live feeds. The questions are in `logic.js`.
+
 ## Data sources
 
 - Forecast and waves: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, free for non-commercial use)
