@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>San Diego Today</title><meta name="description" content="What to do, where to eat and whether it's a beach-chair day in San Diego.">
+<meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-title" content="SD Today"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap"><link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="style.css"></head><body>
+<header><h1>San Diego Today</h1><div id="days" role="group" aria-label="Choose a day"></div></header>
+<main>
+<section id="v-today">
+ <div id="beach" class="beach" aria-live="polite"></div>
+ <details class="set"><summary>Beach settings</summary><label for="spot">Beach</label><select id="spot"></select><p>Warm enough for me: <b id="want"></b></p><div class="step"><button id="cool" type="button">Cooler</button><button id="warm" type="button">Warmer</button></div></details>
+ <div class="row"><h2>A plan</h2><button id="mix" type="button">Try another</button></div><div id="plan"></div>
+</section>
+<section id="v-do" hidden><h2>To do</h2><input id="q" type="search" autocomplete="off" placeholder="Search every date and place" aria-label="Search every date and place"><div id="tags" class="chips" role="group" aria-label="Filter events"></div><div id="dos"></div></section>
+<section id="v-eat" hidden><h2>Eat</h2><p class="soft">Tap the heart to keep a place at the top. Hearts are saved on this phone.</p><div id="eats"></div></section>
+<section id="v-map" hidden><h2>Map</h2><div id="map" role="region" aria-label="Map of the day"></div><p class="key"><i style="--p:#c8174f"></i>To do <i style="--p:#b85c00"></i>Open to eat <i style="--p:#0a7a8f"></i>Beach</p></section>
+<footer>Forecast: <a href="https://open-meteo.com/">Open-Meteo</a>. Tides: <a href="https://tidesandcurrents.noaa.gov/">NOAA</a>. Alerts: <a href="https://www.weather.gov/sgx/">National Weather Service</a>. Map data: U.S. Census Bureau. Listings last checked <span id="chk"></span>. Confirm before you go.</footer>
+</main>
+<nav aria-label="Sections"><button data-v="today" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2"/></svg>Today</button><button data-v="do"><svg viewBox="0 0 24 24"><path d="M3 5h18v16H3zM3 10h18M8 2v5M16 2v5"/></svg>To do</button><button data-v="eat"><svg viewBox="0 0 24 24"><path d="M5 2v7q0 3 3 3v10M8 2v10M11 2v7q0 3-3 3M18 22V2q-4 3-4 9 0 3 4 3"/></svg>Eat</button><button data-v="map"><svg viewBox="0 0 24 24"><path d="M12 22s8-8 8-13a8 8 0 0 0-16 0c0 5 8 13 8 13z"/><circle cx="12" cy="9" r="3"/></svg>Map</button></nav>
+<script src="vendor/leaflet.js" defer></script><script type="module" src="app.js"></script></body></html>

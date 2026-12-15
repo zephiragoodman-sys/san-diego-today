@@ -1,0 +1,88 @@
+import{addDays,weekday,clock,num,onDay,openState,beachDay}from'./logic.js';
+const CHECKED='December 14, 2026',TIDE='9410230'; // NOAA station at La Jolla
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('sdt-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('sdt-'+k,JSON.stringify(v))}catch{}}};
+const now=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{date:`${p.year}-${p.month}-${p.day}`,hour:+p.hour+p.minute/60}};
+const fmt=(d,o)=>new Date(d+'T12:00Z').toLocaleDateString('en-US',{timeZone:'UTC',...o}),json=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error(r.status);return r.json()};
+const load=n=>json(`data/${n}.json`);
+let day=now().date,tab='today',tag='All',seed=0,wx=null,wxErr=false,map,layer,data;
+const today=()=>day==now().date,maps=(n,a)=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(n+' '+a+' San Diego');
+const hearts=()=>store.get('hearts',{}),fav=p=>hearts()[p.name]??p.favorite;
+const left=()=>onDay(day,data.events,data.weekly).filter(e=>!today()||(e.end?num(e.end):num(e.start)+1)>now().hour);
+const st=p=>openState(p,day,today()?now().hour:null),rank={open:0,unknown:1,closed:2};
+const eats=()=>[...data.places].sort((a,b)=>rank[st(a).state]-rank[st(b).state]||fav(b)-fav(a)||a.name.localeCompare(b.name));
+const T=t=>clock(num(t));
+
+async function weather(){
+  const id=store.get('beach',data.beaches[0].name),b=data.beaches.find(x=>x.name==id)||data.beaches[0],[la,lo]=b.at,tz='timezone=America%2FLos_Angeles',t0=now().date;wx=null;wxErr=false;draw();
+  const R=await Promise.allSettled([
+    json(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=temperature_2m,apparent_temperature,wind_speed_10m,cloud_cover,precipitation_probability,uv_index&daily=sunset,precipitation_sum&past_days=3&forecast_days=7&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&${tz}`),
+    json(`https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}&hourly=wave_height&forecast_days=7&length_unit=imperial&${tz}`),
+    json(`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=${t0.replace(/-/g,'')}&range=168&station=${TIDE}&product=predictions&datum=MLLW&time_zone=lst_ldt&units=english&interval=hilo&format=json`),
+    json(`https://api.weather.gov/alerts/active?point=${la},${lo}`),
+    json(`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?date=latest&station=${TIDE}&product=water_temperature&time_zone=lst_ldt&units=english&format=json`)]);
+  if(b.name!=store.get('beach',data.beaches[0].name))return;
+  const v=R.map(r=>r.status=='fulfilled'?r.value:null);
+  if(v[0]){wx={beach:b.name,f:v[0],m:v[1],t:v[2],a:v[3],s:v[4],at:Date.now()};store.set('wx',wx)}else{const s=store.get('wx',null);if(s&&s.beach==b.name)wx={...s,old:true};else wxErr=true}
+  draw();
+}
+const scene=v=>`<svg viewBox="0 0 400 150" role="img" aria-label="Beach chair under an umbrella by the sea"><path fill="${v=='no'||v=='none'?'#cfdde2':'#bfe6f3'}" d="M0 0h400v150H0z"/>${v=='no'||v=='none'?'':`<circle cx="322" cy="38" r="21" fill="#ffc93c"/>`}${v=='yes'?'':`<path fill="#fff" d="M258 58h96a17 17 0 0 0-19-24 29 29 0 0 0-53 3 17 17 0 0 0-24 21z"/>`}<path fill="#2c9db3" d="M0 78h400v40H0z"/><path stroke="#fff" stroke-width="3" opacity=".7" d="M20 90h46M120 98h34M250 89h52M335 100h40"/><path fill="#f6dfb3" d="M0 112q110-16 210-4t190-4v46H0z"/><path stroke="#7b5230" stroke-width="5" d="m150 138-18-104"/><path fill="#c8174f" d="M52 62Q70 14 128 12q58-4 82 36z"/><path fill="#fff" d="M91 55q8-32 37-43 26 14 43 40z"/><path fill="none" stroke="#14272e" stroke-width="4" stroke-linecap="round" d="m180 142 44-34M184 108l44 34M176 110h44"/><path fill="none" stroke="#f08a24" stroke-width="9" stroke-linecap="round" d="m180 110 42 2 24-42"/></svg>`;
+function beach(){
+  if(!wx)return scene('none')+`<div class="bt"><h2>${wxErr?'No forecast right now':'Checking the beach'}</h2><p>${wxErr?'The weather service didn’t answer. Check your connection, then reopen the app.':'Getting sun, wind and tides.'}</p></div>`;
+  const h=wx.f.hourly,n=now(),sun=wx.f.daily.sunset[wx.f.daily.time.indexOf(day)],end=sun?num(sun.slice(11)):17,rows=[];
+  h.time.forEach((t,i)=>{const H=+t.slice(11,13);if(t.slice(0,10)==day&&H>=9&&H+1<=end+.5&&(!today()||H+1>n.hour)&&h.temperature_2m[i]!=null)rows.push({hour:H,temp:h.temperature_2m[i],feels:h.apparent_temperature[i],wind:h.wind_speed_10m[i],cloud:h.cloud_cover[i],rain:h.precipitation_probability[i]??0,uv:h.uv_index[i]??0})});
+  const al=(wx.a?.features||[]).map(f=>f.properties).filter(a=>a.status=='Actual'&&(a.onset||a.effective||'').slice(0,10)<=day&&(a.ends||a.expires||'9').slice(0,10)>=day),bad=al.some(a=>/Tsunami|Severe Thunderstorm|Tornado|High Wind Warning|Flood Warning|Hurricane|Tropical Storm/i.test(a.event));
+  const want=store.get('want',68),r=beachDay(rows,want,bad);
+  if(r.verdict=='none')return scene('none')+`<div class="bt"><h2>Beach time is over for today</h2><p>Tap tomorrow above to see how it looks.</p></div>`;
+  const win=r.from!=null?`${clock(r.from)} to ${clock(Math.min(r.to,end))}`:'',in_=r.hours.filter(x=>r.from==null||(x.hour>=r.from&&x.hour<r.to)),mx=k=>Math.max(...in_.map(x=>x[k])),mid=k=>in_.reduce((a,x)=>a+x[k],0)/in_.length;
+  const why=r.why.length?r.why.join(', and ').replace(/, and (?=.*, and )/g,', '):'';
+  const head={yes:'Yes, bring the beach chair',maybe:'Maybe, bring a layer',no:'Not a beach-chair day'}[r.verdict],sub=bad?'There’s a weather warning for this beach.':r.verdict=='no'?(why?why[0].toUpperCase()+why.slice(1)+'.':'No two comfortable hours in a row.'):`Best from ${win}${r.verdict=='maybe'&&why?', but '+why:''}.`;
+  const j=wx.m?.hourly,ix=j?j.time.indexOf(`${day}T${String(Math.floor(in_[Math.floor(in_.length/2)].hour)).padStart(2,'0')}:00`):-1,wave=ix>=0?j.wave_height[ix]:null,sv=parseFloat(wx.s?.data?.[0]?.v),sea=today()&&sv>40?sv:null;
+  const tide=(wx.t?.predictions||[]).filter(x=>x.t.slice(0,10)==day).map(x=>(x.type=='H'?'High ':'Low ')+clock(num(x.t.slice(11)))).join(', ');
+  const i0=wx.f.daily.time.indexOf(day),rain=wx.f.daily.precipitation_sum.slice(Math.max(0,i0-3),i0+1).reduce((a,b)=>a+(b||0),0),u=mx('uv');
+  return scene(r.verdict)+`<div class="bt"><h2>${head}</h2><p><b>${esc(wx.beach)}.</b> ${esc(sub)}</p>${al.map(a=>`<p class="warn">${esc(a.event)}. Read it at weather.gov before you go.</p>`).join('')}${wx.old?`<p class="warn">You’re offline. This forecast is from ${new Date(wx.at).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})}.</p>`:''}
+<div class="facts"><div><b>${Math.round(mx('temp'))}°</b><span>High${r.from!=null?' in that window':''}</span></div><div><b>${Math.round(mx('feels'))}°</b><span>Feels like</span></div><div><b>${Math.round(mid('wind'))} mph</b><span>Wind</span></div><div><b>${Math.round(mid('cloud'))}%</b><span>Cloud</span></div><div><b>${Math.round(u)}</b><span>UV${u>=3?', wear sunscreen':''}</span></div><div><b>${sun?clock(end):'-'}</b><span>Sunset</span></div></div>
+<div class="hrs">${r.hours.map(x=>`<div class="${x.score>=75?'g':x.score>=50?'m':''}"><i></i>${x.hour%12||12}</div>`).join('')}</div><p class="lg"><i style="background:#2f9e6b"></i>Good<i style="background:#ffd98a"></i>OK<i style="background:#fff"></i>Skip</p>
+${tide?`<p><b>Tides:</b> ${tide}. High tide leaves less sand.</p>`:''}${sea!=null||wave!=null?`<p><b>${sea!=null?'Water':'Surf'}:</b> ${[sea!=null?Math.round(sea)+'° at La Jolla now':'',wave!=null?'waves about '+wave.toFixed(1)+' ft':''].filter(Boolean).join(', ')}.</p>`:''}
+<p>${rain>.2?'<b>Rain in the last few days can make the water unsafe.</b> ':''}Swimming? Check <a href="https://www.sdbeachinfo.com">sdbeachinfo.com</a> for closures first.</p></div>`;
+}
+const item=(e,when)=>`<div class="it"><time datetime="${e.date}T${e.start}">${when?fmt(e.date,{month:'short',day:'numeric'})+'<br>':''}${T(e.start)}</time><div><h3>${esc(e.title)}</h3><p>${esc(e.place)}${e.end?'. Until '+T(e.end):''}</p>${e.note?`<p class="n">${esc(e.note)}</p>`:''}</div><a href="${esc(e.url)}">Details</a></div>`;
+const food=p=>{const s=st(p),f=fav(p);return`<div class="it eat"><div><h3>${esc(p.name)}</h3><p class="${s.state=='open'?'op':'cl'}">${esc(s.text)}</p><p>${esc(p.kind)}. ${esc(p.address)}, ${esc(p.area)}</p>${p.note?`<p class="n">${esc(p.note)}</p>`:''}<div class="lk"><a href="${esc(p.url)}">Website</a><a href="${esc(maps(p.name,p.address))}">Directions</a></div></div><button class="ht" type="button" data-h="${esc(p.name)}" aria-pressed="${!!f}" aria-label="Favorite ${esc(p.name)}"><svg viewBox="0 0 24 24"><path d="M12 21S3 14.500 3 8.500A4.800 4.800 0 0 1 12 6a4.800 4.800 0 0 1 9 2.500C21 14.500 12 21 12 21z"/></svg></button></div>`};
+function plan(){
+  const every=left(),grown=every.filter(e=>!e.tags.includes('Family')&&!e.tags.includes('Meetings')),ev=[...grown.filter(e=>e.tags.includes('Jazz')||e.tags.includes('Shows')),...grown.filter(e=>!e.tags.includes('Jazz')&&!e.tags.includes('Shows'))],op=eats().filter(p=>st(p).state=='open'),fs=op.filter(fav),pool=[...fs,...op.filter(p=>!fav(p))],e=ev.length?ev[(seed)%ev.length]:null,p=pool.length?pool[seed%pool.length]:null;
+  return(p?`<div class="it"><span class="lab">Eat</span><div><h3>${esc(p.name)}</h3><p>${esc(p.kind)}. ${esc(st(p).text)}</p></div><a href="${esc(maps(p.name,p.address))}">Go</a></div>`:'<p>Nothing on your list is open for the rest of the day.</p>')+(e?`<div class="it"><span class="lab">Do</span><div><h3>${esc(e.title)}</h3><p>${T(e.start)}. ${esc(e.place)}</p>${e.note?`<p class="n">${esc(e.note)}</p>`:''}</div><a href="${esc(e.url)}">Details</a></div>`:'<p style="padding:12px 0">Nothing to suggest that day. The To do tab has everything listed.</p>');
+}
+function dos(){
+  const w=$('q').value.trim().toLowerCase().replace(/’/g,"'").split(/\s+/).filter(Boolean),hit=s=>{s=s.toLowerCase().replace(/’/g,"'");return w.every(x=>s.includes(x))};$('tags').hidden=w.length>0;
+  if(w.length){const t0=now().date,a=data.events.filter(e=>e.date>=t0&&hit([e.title,e.place,...e.tags].join(' '))),p=data.places.filter(x=>hit([x.name,x.kind,x.area,x.address].join(' ')));return p.map(food).join('')+a.map(e=>item(e,true)).join('')||'<p>No matches. Try a shorter word.</p>'}
+  return left().filter(e=>tag=='All'||e.tags.includes(tag)).map(e=>item(e)).join('')||`<p>Nothing ${tag=='All'?'':'tagged '+tag+' '}left on this day. Try another day or filter.</p>`;
+}
+function pins(){
+  if(tab!='map'||!window.L)return;
+  if(!map){map=L.map('map',{scrollWheelZoom:false,minZoom:10,maxZoom:17,maxBounds:[[32.5,-117.65],[33.1,-116.8]],renderer:L.canvas({padding:.5})}).setView([32.77,-117.18],11);map.attributionControl.setPrefix(false).addAttribution('U.S. Census Bureau');layer=L.layerGroup().addTo(map);
+    load('map').then(f=>L.geoJSON({type:'FeatureCollection',features:f},{interactive:false,style:x=>x.properties.k=='w'?{stroke:false,fillColor:'#c3dcf5',fillOpacity:1}:{color:x.properties.k=='p'?'#f0bd62':'#d3d2cc',weight:{l:2,s:3,p:4.5}[x.properties.k]}}).addTo(map)).catch(()=>{})}
+  map.invalidateSize();layer.clearLayers();const pts=[],add=(at,c,h,t)=>{pts.push(at);L.marker(at,{title:t,alt:t,icon:L.divIcon({className:'',html:`<div class="pin" style="--p:${c}"></div>`,iconSize:[26,26],iconAnchor:[13,31],popupAnchor:[0,-28]})}).bindPopup(h,{maxWidth:240}).addTo(layer)};
+  const g={};for(const e of left())if(data.venues[e.venue])(g[e.venue]??=[]).push(e);
+  for(const v in g)add(data.venues[v],'#c8174f',`<b>${esc(v)}</b><br>`+g[v].map(e=>`${T(e.start)}: <a href="${esc(e.url)}">${esc(e.title)}</a>`).join('<br>'),v);
+  for(const p of data.places)if(p.at&&st(p).state=='open')add(p.at,'#b85c00',`<b>${esc(p.name)}</b><br>${esc(st(p).text)}<br><a href="${esc(maps(p.name,p.address))}">Directions</a>`,p.name);
+  const b=data.beaches.find(x=>x.name==store.get('beach',data.beaches[0].name));if(b)add(b.at,'#0a7a8f',`<b>${esc(b.name)}</b>`,b.name);
+  map.fitBounds(pts,{padding:[30,36],maxZoom:14,animate:false});
+}
+function draw(){
+  const t=now().date;if(day<t)day=t;
+  $('days').innerHTML=[...Array(7)].map((_,i)=>{const d=addDays(t,i);return`<button type="button" data-d="${d}" aria-pressed="${d==day}">${i?fmt(d,{weekday:'short'}):'Today'}<small>${fmt(d,{month:'short',day:'numeric'})}</small></button>`}).join('');
+  $('beach').innerHTML=beach();$('want').textContent=store.get('want',68)+'°';$('plan').innerHTML=plan();
+  const tg=['All','Jazz','Shows','Free','Markets','Family','Community','Meetings'];$('tags').innerHTML=tg.map(x=>`<button type="button" aria-pressed="${x==tag}">${x}</button>`).join('');$('dos').innerHTML=dos();$('eats').innerHTML=eats().map(food).join('');pins();
+}
+const show=v=>{tab=v;for(const x of['today','do','eat','map'])$('v-'+x).hidden=x!=v;for(const b of document.querySelectorAll('nav button'))b.dataset.v==v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0);pins()};
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
+$('days').onclick=e=>{const b=e.target.closest('button');if(b){day=b.dataset.d;seed=0;const x=$('days').scrollLeft;draw();$('days').scrollLeft=x}};
+$('tags').onclick=e=>{const b=e.target.closest('button');if(b){tag=b.textContent;const x=$('tags').scrollLeft;draw();$('tags').scrollLeft=x}};
+$('q').oninput=()=>{$('dos').innerHTML=dos()};$('mix').onclick=()=>{seed++;$('plan').innerHTML=plan()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=hearts();h[b.dataset.h]=b.getAttribute('aria-pressed')!='true';store.set('hearts',h);draw()});
+const bump=n=>{store.set('want',Math.min(80,Math.max(58,store.get('want',68)+n)));draw()};$('cool').onclick=()=>bump(-1);$('warm').onclick=()=>bump(1);
+try{const n=['events','weekly','places','beaches','venues'],r=await Promise.all(n.map(load));data=Object.fromEntries(n.map((k,i)=>[k,r[i]]));
+  $('chk').textContent=CHECKED;$('spot').innerHTML=data.beaches.map(b=>`<option>${esc(b.name)}</option>`).join('');$('spot').value=store.get('beach',data.beaches[0].name);$('spot').onchange=()=>{store.set('beach',$('spot').value);weather()};
+  weather();let last=Date.now(),seen=now().date;document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const t=now().date;if(t!=seen){if(day==seen)day=t;seen=t}if(Date.now()-last>18e5){last=Date.now();weather()}else draw()});
+}catch(e){console.error(e);$('beach').innerHTML='<div class="bt"><h2>The listings didn’t load</h2><p>Check your connection, then reopen the app.</p></div>'}
+if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

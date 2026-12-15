@@ -1,0 +1,140 @@
+[
+ {
+  "day": 0,
+  "start": "09:00",
+  "end": "14:00",
+  "title": "Hillcrest Farmers Market",
+  "place": "University Ave, Herbert St to Park Blvd",
+  "tags": [
+   "Markets"
+  ],
+  "url": "https://hillcrestfarmersmarket.com/",
+  "venue": "Hillcrest Farmers Market"
+ },
+ {
+  "day": 0,
+  "start": "17:00",
+  "end": "19:00",
+  "title": "Sunday Night Jazz",
+  "place": "Tio Leo’s, 5302 Napa St",
+  "tags": [
+   "Jazz"
+  ],
+  "url": "https://www.tioleos.com/",
+  "venue": "Tio Leo’s"
+ },
+ {
+  "day": 0,
+  "start": "17:45",
+  "end": "",
+  "title": "Irving Flores Latin Jazz",
+  "place": "Madison on Park, 4622 Park Blvd",
+  "tags": [
+   "Jazz"
+  ],
+  "url": "https://jazzdatebook.com/san-diego/venue/madison-on-park",
+  "venue": "Madison on Park"
+ },
+ {
+  "day": 1,
+  "start": "19:30",
+  "end": "22:30",
+  "title": "Monday jazz jam with Ian Harland",
+  "place": "Charade Speakeasy, 1863 Fifth Ave. One-drink minimum",
+  "tags": [
+   "Jazz"
+  ],
+  "url": "https://www.charadespeakeasy.com/",
+  "venue": "Charade Speakeasy"
+ },
+ {
+  "day": 2,
+  "start": "17:45",
+  "end": "",
+  "title": "John Reynolds Tuesday Jazz Series",
+  "place": "Madison on Park, 4622 Park Blvd",
+  "tags": [
+   "Jazz"
+  ],
+  "url": "https://jazzdatebook.com/san-diego/venue/madison-on-park",
+  "venue": "Madison on Park"
+ },
+ {
+  "day": 2,
+  "weeks": [
+   2,
+   4
+  ],
+  "start": "19:00",
+  "end": "21:30",
+  "title": "San Diego Jazz Collective jam",
+  "place": "Duck Foot Miramar, 8920 Kenamar Dr #210. Free",
+  "tags": [
+   "Jazz",
+   "Free"
+  ],
+  "url": "https://duckfootbeer.com/event/jazz-jam/2026-11-24/",
+  "venue": "Duck Foot Miramar"
+ },
+ {
+  "day": 3,
+  "start": "19:00",
+  "end": "22:30",
+  "title": "Young Lions and jam session with Gilbert Castellanos",
+  "place": "Panama 66, 1450 El Prado, Balboa Park. Free, all ages. Jam starts at 8 pm",
+  "tags": [
+   "Jazz",
+   "Free"
+  ],
+  "url": "https://www.panama66.com/livemusic",
+  "venue": "Panama 66"
+ },
+ {
+  "day": 3,
+  "start": "19:00",
+  "end": "",
+  "title": "Dreamgirls Revue",
+  "place": "Urban MO's, 308 University Ave. Drag show, seating from 6 pm",
+  "tags": [
+   "Shows"
+  ],
+  "url": "https://urbanmos.com/series/dreamgirls-revue/",
+  "venue": "Urban MO's"
+ },
+ {
+  "day": 3,
+  "start": "16:00",
+  "end": "20:00",
+  "title": "Hillcrest Night Market",
+  "place": "Pride Promenade, Normal St",
+  "tags": [
+   "Markets"
+  ],
+  "url": "https://www.pridepromenadesd.com/events",
+  "venue": "Pride Promenade"
+ },
+ {
+  "day": 3,
+  "start": "17:30",
+  "end": "",
+  "title": "Alejandro Enrich, Sinatra-style jazz",
+  "place": "Madison on Park, 4622 Park Blvd",
+  "tags": [
+   "Jazz"
+  ],
+  "url": "https://jazzdatebook.com/san-diego/venue/madison-on-park",
+  "venue": "Madison on Park"
+ },
+ {
+  "day": 4,
+  "start": "17:30",
+  "end": "",
+  "title": "Alejandro Enrich, Sinatra-style jazz",
+  "place": "Madison on Park, 4622 Park Blvd",
+  "tags": [
+   "Jazz"
+  ],
+  "url": "https://jazzdatebook.com/san-diego/venue/madison-on-park",
+  "venue": "Madison on Park"
+ }
+]
