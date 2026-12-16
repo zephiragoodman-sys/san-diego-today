@@ -60,3 +60,10 @@ It starts with everything still on or open that day, plus the beach, sunset and 
     node test.mjs
 
 The first command serves the page at `http://localhost:8000`. The second checks the data files and the rules.
+
+## Dog mode, location and dog spots
+
+- **Dog mode** (Today, or the first question in Help me choose) shows only places with `"dogs": true` in `data/places.json` and the spots in `data/spots.json`. Event listings are hidden because they rarely state a dog policy. Set `"dogs": true` only when a source says dogs are welcome.
+- **Beaches:** `dogs` in `data/beaches.json` is `any` (dog beach), `city` (City of San Diego rules) or `other`. City beaches ban dogs 9 am to 4 pm, or to 6 pm from April through October ([city rules](https://www.sandiego.gov/lifeguards/safety/bchreg)).
+- **Location** is read only after you tap "Use my location". The coordinates stay in memory on the phone and are never saved or sent. Only an on/off setting is stored. Distances are straight lines.
+- **Dog spot sources:** [City leash-free areas](https://www.sandiego.gov/park-and-recreation/parks/dogs/leashfree), [Fiesta Island](https://sandiego.gov/park-and-recreation/parks/regional/missionbay/fiestaisland), [Coronado](https://coronadovisitorcenter.com/the-place-to-be-outdoors/coronado-dog-beach/).

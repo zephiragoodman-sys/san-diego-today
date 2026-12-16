@@ -4,41 +4,63 @@
   "at": [
    32.7945,
    -117.2558
-  ]
+  ],
+  "dogs": "city"
  },
  {
   "name": "Mission Beach",
   "at": [
    32.77,
    -117.2522
-  ]
+  ],
+  "dogs": "city"
  },
  {
   "name": "La Jolla Shores",
   "at": [
    32.857,
    -117.2567
-  ]
+  ],
+  "dogs": "city"
  },
  {
   "name": "Ocean Beach",
   "at": [
    32.749,
    -117.2525
-  ]
+  ],
+  "dogs": "city"
  },
  {
   "name": "Coronado",
   "at": [
    32.683,
    -117.1875
-  ]
+  ],
+  "dogs": "other"
  },
  {
   "name": "Del Mar",
   "at": [
    32.959,
    -117.269
-  ]
+  ],
+  "dogs": "other"
+ },
+ {
+  "name": "Dog Beach (Ocean Beach)",
+  "at": [
+   32.7536,
+   -117.2525
+  ],
+  "dogs": "any"
+ },
+ {
+  "name": "Coronado Dog Beach",
+  "at": [
+   32.6868,
+   -117.1915
+  ],
+  "dogs": "any"
  }
 ]

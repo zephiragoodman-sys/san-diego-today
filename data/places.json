@@ -356,7 +356,8 @@
   "at": [
    32.74831,
    -117.16217
-  ]
+  ],
+  "dogs": true
  },
  {
   "name": "Lestat's Hillcrest",
@@ -485,5 +486,391 @@
    32.74866,
    -117.16154
   ]
+ },
+ {
+  "name": "Wayfarer Bread & Pastry",
+  "kind": "Bakery and coffee",
+  "address": "5525 La Jolla Blvd",
+  "area": "Bird Rock",
+  "hours": {
+   "0": [
+    [
+     8,
+     14.5
+    ]
+   ],
+   "1": [],
+   "2": [
+    [
+     8,
+     14.5
+    ]
+   ],
+   "3": [
+    [
+     8,
+     14.5
+    ]
+   ],
+   "4": [
+    [
+     8,
+     14.5
+    ]
+   ],
+   "5": [
+    [
+     8,
+     14.5
+    ]
+   ],
+   "6": [
+    [
+     8,
+     14.5
+    ]
+   ]
+  },
+  "url": "https://www.yelp.com/biz/wayfarer-bread-and-pastry-san-diego-2",
+  "favorite": true,
+  "note": "Lines are common, and favorites can sell out.",
+  "at": [
+   32.81281,
+   -117.26855
+  ],
+  "dogs": true
+ },
+ {
+  "name": "Michi Michi",
+  "kind": "Bakery collective",
+  "address": "2800 Fifth Ave",
+  "area": "Bankers Hill",
+  "hours": {
+   "0": [
+    [
+     8,
+     14
+    ]
+   ],
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [
+    [
+     8,
+     14
+    ]
+   ],
+   "5": [
+    [
+     8,
+     14
+    ]
+   ],
+   "6": [
+    [
+     8,
+     14
+    ]
+   ]
+  },
+  "url": "https://www.michimichibakery.com/",
+  "favorite": true,
+  "note": "Open until 2 pm or sold out. Seating is outside.",
+  "at": [
+   32.73459,
+   -117.16038
+  ],
+  "dogs": true
+ },
+ {
+  "name": "Communal Coffee",
+  "kind": "Coffee and light bites",
+  "address": "2221 Fern St",
+  "area": "South Park",
+  "hours": {
+   "0": [
+    [
+     6.5,
+     17
+    ]
+   ],
+   "1": [
+    [
+     6.5,
+     17
+    ]
+   ],
+   "2": [
+    [
+     6.5,
+     17
+    ]
+   ],
+   "3": [
+    [
+     6.5,
+     17
+    ]
+   ],
+   "4": [
+    [
+     6.5,
+     17
+    ]
+   ],
+   "5": [
+    [
+     6.5,
+     17
+    ]
+   ],
+   "6": [
+    [
+     6.5,
+     17
+    ]
+   ]
+  },
+  "url": "https://www.southparksd.com/directory/communial-coffee",
+  "favorite": false,
+  "note": "",
+  "at": [
+   32.729,
+   -117.12952
+  ],
+  "dogs": true
+ },
+ {
+  "name": "Secret Sister",
+  "kind": "Sourdough bakery and tea",
+  "address": "2215 30th St",
+  "area": "South Park",
+  "hours": {
+   "0": [
+    [
+     8,
+     14
+    ]
+   ],
+   "1": [
+    [
+     8,
+     14
+    ]
+   ],
+   "2": [
+    [
+     8,
+     14
+    ]
+   ],
+   "3": [
+    [
+     8,
+     14
+    ]
+   ],
+   "4": [
+    [
+     8,
+     14
+    ]
+   ],
+   "5": [
+    [
+     8,
+     14
+    ]
+   ],
+   "6": [
+    [
+     8,
+     14
+    ]
+   ]
+  },
+  "url": "https://www.secretsistersouthpark.com/",
+  "favorite": false,
+  "note": "",
+  "at": [
+   32.7288,
+   -117.1301
+  ],
+  "dogs": true
+ },
+ {
+  "name": "Con Pane",
+  "kind": "Bakery and cafe",
+  "address": "2750 Dewey Rd #105",
+  "area": "Liberty Station",
+  "hours": {
+   "0": [
+    [
+     8,
+     17
+    ]
+   ],
+   "1": [
+    [
+     8,
+     17
+    ]
+   ],
+   "2": [
+    [
+     8,
+     17
+    ]
+   ],
+   "3": [
+    [
+     8,
+     17
+    ]
+   ],
+   "4": [
+    [
+     8,
+     17
+    ]
+   ],
+   "5": [
+    [
+     8,
+     17
+    ]
+   ],
+   "6": [
+    [
+     8,
+     17
+    ]
+   ]
+  },
+  "url": "https://libertystation.com/go/con-pane-rustic-breads-and-cafe-1",
+  "favorite": false,
+  "note": "",
+  "at": [
+   32.73772,
+   -117.21228
+  ],
+  "dogs": true
+ },
+ {
+  "name": "Izola",
+  "kind": "Bakery, croissants",
+  "address": "1429 Island Ave",
+  "area": "East Village",
+  "hours": {
+   "0": [
+    [
+     7,
+     14
+    ]
+   ],
+   "1": [
+    [
+     7,
+     14
+    ]
+   ],
+   "2": [
+    [
+     7,
+     14
+    ]
+   ],
+   "3": [
+    [
+     7,
+     14
+    ]
+   ],
+   "4": [
+    [
+     7,
+     14
+    ]
+   ],
+   "5": [
+    [
+     7,
+     14
+    ]
+   ],
+   "6": [
+    [
+     7,
+     14
+    ]
+   ]
+  },
+  "url": "https://izolabakery.getbento.com/location/izola-bakery-artisan-sourdough-best-croissants-downtown-san-diego/",
+  "favorite": false,
+  "note": "",
+  "at": [
+   32.7104,
+   -117.15144
+  ],
+  "dogs": true
+ },
+ {
+  "name": "Quiet Storm Roasters",
+  "kind": "Coffee and small bakery",
+  "address": "3590 Fifth Ave",
+  "area": "Hillcrest",
+  "hours": {
+   "0": [
+    [
+     7.5,
+     20.5
+    ]
+   ],
+   "1": [
+    [
+     7.5,
+     18
+    ]
+   ],
+   "2": [
+    [
+     7.5,
+     18
+    ]
+   ],
+   "3": [
+    [
+     7.5,
+     18
+    ]
+   ],
+   "4": [
+    [
+     7.5,
+     20.5
+    ]
+   ],
+   "5": [
+    [
+     7.5,
+     21.5
+    ]
+   ],
+   "6": [
+    [
+     7.5,
+     21.5
+    ]
+   ]
+  },
+  "url": "https://www.yelp.com/biz/quiet-storm-roasters-san-diego-2",
+  "favorite": false,
+  "note": "Has an outdoor cigar lounge. Evening hours vary by listing.",
+  "at": [
+   32.74318,
+   -117.16045
+  ],
+  "dogs": true
  }
 ]

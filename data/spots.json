@@ -1,0 +1,395 @@
+[
+ {
+  "name": "Nate’s Point dog park",
+  "sub": "Balboa Park, Balboa Dr at El Prado. Off leash and fully fenced.",
+  "hours": {
+   "0": [
+    [
+     6,
+     20
+    ]
+   ],
+   "1": [
+    [
+     6,
+     20
+    ]
+   ],
+   "2": [
+    [
+     6,
+     20
+    ]
+   ],
+   "3": [
+    [
+     12,
+     20
+    ]
+   ],
+   "4": [
+    [
+     6,
+     20
+    ]
+   ],
+   "5": [
+    [
+     6,
+     20
+    ]
+   ],
+   "6": [
+    [
+     6,
+     20
+    ]
+   ]
+  },
+  "at": [
+   32.73146,
+   -117.1581
+  ],
+  "dogOnly": true,
+  "mood": "lively",
+  "url": "https://www.sandiego.gov/park-and-recreation/parks/dogs/leashfree",
+  "note": "May be closed Wednesday mornings for maintenance."
+ },
+ {
+  "name": "Morley Field dog park",
+  "sub": "Balboa Park, northwest of the tennis courts. Off leash, big and grassy.",
+  "note": "Not fenced.",
+  "hours": {
+   "0": [
+    [
+     6,
+     20
+    ]
+   ],
+   "1": [
+    [
+     6,
+     20
+    ]
+   ],
+   "2": [
+    [
+     6,
+     20
+    ]
+   ],
+   "3": [
+    [
+     6,
+     20
+    ]
+   ],
+   "4": [
+    [
+     6,
+     20
+    ]
+   ],
+   "5": [
+    [
+     6,
+     20
+    ]
+   ],
+   "6": [
+    [
+     6,
+     20
+    ]
+   ]
+  },
+  "at": [
+   32.7401,
+   -117.143
+  ],
+  "dogOnly": true,
+  "mood": "lively",
+  "url": "https://www.sandiego.gov/park-and-recreation/parks/dogs/leashfree"
+ },
+ {
+  "name": "Grape Street dog park",
+  "sub": "Grape St and 28th St, South Park. Off leash, five acres.",
+  "note": "Not fenced. Leash-free hours start at 9 am on weekends and holidays.",
+  "hours": {
+   "0": [
+    [
+     9,
+     20
+    ]
+   ],
+   "1": [
+    [
+     7.5,
+     20
+    ]
+   ],
+   "2": [
+    [
+     7.5,
+     20
+    ]
+   ],
+   "3": [
+    [
+     7.5,
+     20
+    ]
+   ],
+   "4": [
+    [
+     7.5,
+     20
+    ]
+   ],
+   "5": [
+    [
+     7.5,
+     20
+    ]
+   ],
+   "6": [
+    [
+     9,
+     20
+    ]
+   ]
+  },
+  "at": [
+   32.7265,
+   -117.13394
+  ],
+  "dogOnly": true,
+  "mood": "lively",
+  "url": "https://www.sandiego.gov/park-and-recreation/parks/dogs/leashfree"
+ },
+ {
+  "name": "Dog Beach",
+  "sub": "Ocean Beach, foot of Voltaire St. Off leash, any hour.",
+  "hours": {
+   "0": [
+    [
+     6,
+     20
+    ]
+   ],
+   "1": [
+    [
+     6,
+     20
+    ]
+   ],
+   "2": [
+    [
+     6,
+     20
+    ]
+   ],
+   "3": [
+    [
+     6,
+     20
+    ]
+   ],
+   "4": [
+    [
+     6,
+     20
+    ]
+   ],
+   "5": [
+    [
+     6,
+     20
+    ]
+   ],
+   "6": [
+    [
+     6,
+     20
+    ]
+   ]
+  },
+  "at": [
+   32.75364,
+   -117.2497
+  ],
+  "dogOnly": true,
+  "mood": "lively",
+  "dur": 1.5,
+  "url": "https://www.sandiego.gov/park-and-recreation/parks/dogs/leashfree"
+ },
+ {
+  "name": "Fiesta Island",
+  "sub": "Mission Bay. Off leash, with a five-mile loop around the island.",
+  "note": "No restrooms, so bring water. Dogs stay out of the fenced-off areas. Opens later on race days.",
+  "hours": {
+   "0": [
+    [
+     6,
+     20
+    ]
+   ],
+   "1": [
+    [
+     6,
+     20
+    ]
+   ],
+   "2": [
+    [
+     6,
+     20
+    ]
+   ],
+   "3": [
+    [
+     6,
+     20
+    ]
+   ],
+   "4": [
+    [
+     6,
+     20
+    ]
+   ],
+   "5": [
+    [
+     6,
+     20
+    ]
+   ],
+   "6": [
+    [
+     6,
+     20
+    ]
+   ]
+  },
+  "at": [
+   32.76738,
+   -117.21459
+  ],
+  "dogOnly": true,
+  "mood": "lively",
+  "dur": 1.5,
+  "url": "https://sandiego.gov/park-and-recreation/parks/regional/missionbay/fiestaisland"
+ },
+ {
+  "name": "Coronado Dog Beach",
+  "sub": "Ocean Blvd, north end of the beach. Off leash inside the signs.",
+  "note": "Leash up until you reach the dog area.",
+  "hours": {
+   "0": [
+    [
+     6,
+     20
+    ]
+   ],
+   "1": [
+    [
+     6,
+     20
+    ]
+   ],
+   "2": [
+    [
+     6,
+     20
+    ]
+   ],
+   "3": [
+    [
+     6,
+     20
+    ]
+   ],
+   "4": [
+    [
+     6,
+     20
+    ]
+   ],
+   "5": [
+    [
+     6,
+     20
+    ]
+   ],
+   "6": [
+    [
+     6,
+     20
+    ]
+   ]
+  },
+  "at": [
+   32.6868,
+   -117.1915
+  ],
+  "dogOnly": true,
+  "mood": "lively",
+  "dur": 2,
+  "url": "https://coronadovisitorcenter.com/the-place-to-be-outdoors/coronado-dog-beach/"
+ },
+ {
+  "name": "Florida Canyon trail walk",
+  "sub": "Balboa Park. Start near Morley Field.",
+  "note": "Dogs must be on a leash. Some hills.",
+  "hours": {
+   "0": [
+    [
+     7,
+     17
+    ]
+   ],
+   "1": [
+    [
+     7,
+     17
+    ]
+   ],
+   "2": [
+    [
+     7,
+     17
+    ]
+   ],
+   "3": [
+    [
+     7,
+     17
+    ]
+   ],
+   "4": [
+    [
+     7,
+     17
+    ]
+   ],
+   "5": [
+    [
+     7,
+     17
+    ]
+   ],
+   "6": [
+    [
+     7,
+     17
+    ]
+   ]
+  },
+  "at": [
+   32.7388,
+   -117.144
+  ],
+  "mood": "calm",
+  "url": "https://www.hikingproject.com/trail/7082547/balboa-park-trail-12"
+ }
+]

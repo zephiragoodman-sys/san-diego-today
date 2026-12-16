@@ -22,3 +22,6 @@ nav{position:fixed;z-index:950;bottom:0;left:0;right:0;background:#fff;border-to
 .trail{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.trail button{background:#eef3f4;border:0;font-size:15px}.trail button::after{content:" \00d7"}
 .tip{background:#fff3cf;border-radius:14px;padding:14px 16px;margin-bottom:18px}.tip h3{font-size:18px;margin:2px 0}.tip button{margin-top:10px}
 .win{background:#e6f4f8;border-radius:18px;padding:18px;margin:14px 0}.win p{margin-top:5px}.win h2{margin:4px 0 8px!important}.win .n{color:var(--warn);font-size:15px}.win .lk{margin-top:14px;display:flex;align-items:center;gap:18px}.cta{background:var(--ink);color:#fff;padding:12px 20px!important;border-radius:10px;font-weight:600;text-decoration:none}#v-pick .big+.soft{margin-top:12px}
+
+.who{display:flex;margin-bottom:10px}.who button{flex:1;border-radius:0}.who button:first-child{border-radius:10px 0 0 10px}.who button:last-child{border-radius:0 10px 10px 0}.who [aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.loc{width:100%;margin:10px 0}.beach [data-dogbeach]{margin-top:10px}

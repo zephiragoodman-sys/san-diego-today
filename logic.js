@@ -50,7 +50,7 @@ export function beachDay(hours,want,danger=false){
 
 // ---- Help me choose ----
 // Each option is {id, title, sub, kind, mood, free, start, know}. start is an hour, or null for any time.
-export const asOption=e=>{const t=e.tags,has=x=>t.includes(x),s=num(e.start);return{id:'e:'+e.title+e.start,title:e.title,sub:e.place,url:e.url,note:e.note,venue:e.venue,start:s,end:e.end?num(e.end):null,free:has('Free')||has('Markets'),know:!!e.know||(has('Free')&&has('Jazz')),
+export const asOption=e=>{const t=e.tags,has=x=>t.includes(x),s=num(e.start);return{id:'e:'+e.title+e.start,title:e.title,sub:e.place,url:e.url,note:e.note,venue:e.venue,start:s,end:e.end?num(e.end):null,dur:has('Jazz')||has('Shows')?2.5:1.5,free:has('Free')||has('Markets'),know:!!e.know||(has('Free')&&has('Jazz')),
   kind:has('Jazz')||has('Shows')?'music':has('Outdoors')?'outside':has('Art')?'art':'browse',sort:!has('Jazz')&&!has('Shows')?null:/symphony|jacobs music|balboa theatre|humphreys|chapel|conrad|organ/i.test(e.place)?'big':has('Jazz')?'club':'fun',cuisine:null,mood:e.mood||(has('Markets')||/jam|dj|revue|market|contest|car show/i.test(e.title+e.place)?'lively':'calm')}};
 export const QUESTIONS=[
  {id:'kind',ask:'What sounds good?',opts:[['Something to eat',o=>o.kind=='food'||o.kind=='treat'],['Music or a show',o=>o.kind=='music'],['Being outside',o=>o.kind=='outside'],['Art or a wander',o=>o.kind=='art'||o.kind=='browse']]},
@@ -61,7 +61,9 @@ export const QUESTIONS=[
  {id:'free',ask:'Spending money?',opts:[['Keep it free',o=>o.free],['Happy to spend',o=>!o.free]]},
  {id:'when',ask:'When do you want to go?',opts:[['Daytime',o=>o.start!=null&&o.start<17],['Evening',o=>o.start!=null&&o.start>=17],['Whenever',o=>o.start==null]]},
  {id:'clock',ask:'What time suits you?',only:o=>o.start>=17,opts:[['Early, before 7',o=>o.start<19],['Around 7 to 8',o=>o.start>=19&&o.start<20],['Late, 8 or after',o=>o.start>=20]]},
- {id:'far',ask:'How far will you go?',only:o=>o.near!=null,opts:[['Stay near Hillcrest',o=>o.near],['I’ll travel',o=>!o.near]]},
+ {id:'time',ask:'How long do you have?',opts:[['Under an hour',o=>o.dur<1],['An hour or two',o=>o.dur<=2],['Plenty of time',o=>true]]},
+ {id:'miles',ask:'How far will you go?',only:o=>o.mi!=null,opts:[['Walkable, about a mile',o=>o.mi<=1.2],['Short drive, under 5 miles',o=>o.mi<=5],['Anywhere',o=>true]]},
+ {id:'far',ask:'How far will you go?',only:o=>o.near!=null&&o.mi==null,opts:[['Stay near Hillcrest',o=>o.near],['I’ll travel',o=>!o.near]]},
  {id:'soon',ask:'How soon?',opts:[['Right now',(o,h)=>o.start==null||o.start<=h+.75],['Later on',(o,h)=>o.start!=null&&o.start>h+.75]],live:true}];
 // Within about 2.5 miles of central Hillcrest.
 export const isNear=at=>at?Math.hypot((at[0]-32.748)*69,(at[1]+117.16)*58)<2.5:null;
@@ -70,10 +72,14 @@ export function nextQuestion(pool,asked,hour=null){
   if(pool.length<2||asked.length>=5)return null;let best=null;
   for(const q of QUESTIONS){if(asked.includes(q.id)||(q.live&&hour==null)||(q.id=='when'&&hour!=null)||(q.only&&!pool.every(q.only)))continue;
     const list=q.by?[...new Set(pool.map(o=>o[q.by]))].map(c=>[c,o=>o[q.by]==c]):q.opts,opts=list.map(([label,f])=>({label,left:pool.filter(o=>f(o,hour))})).filter(o=>o.left.length);
-    if(opts.length<2)continue;const score=opts.reduce((n,o)=>n+o.left.length**2,0)/pool.length;
+    if(opts.length<2)continue;const score=opts.reduce((n,o)=>n+o.left.length**2,0)/opts.reduce((n,o)=>n+o.left.length,0);if(opts.every(o=>o.left.length==pool.length))continue;
     if(q.id=='kind')return{id:q.id,ask:q.ask,opts};if(score<pool.length&&(!best||score<best.score))best={id:q.id,ask:q.ask,opts,score}}
   return best;
 }
+// Straight-line miles between two [lat, lng] points.
+export const miles=(a,b)=>a&&b?Math.hypot((a[0]-b[0])*69,(a[1]-b[1])*58.1):null;
+// San Diego city beaches ban dogs from 9 am to 4 pm, or to 6 pm from April through October.
+export const dogBan=date=>{const m=+date.slice(5,7);return[9,m>=4&&m<=10?18:16]};
 // Something they may not know about, preferring the soonest, skipping what was already shown.
 export const surprise=(all,seen,hour)=>all.filter(o=>o.know&&!seen.includes(o.id)).sort((a,b)=>(a.rank||0)-(b.rank||0)||Math.abs((a.start??hour)-hour)-Math.abs((b.start??hour)-hour))[0]||null;
-export const rankFinal=p=>[...p].sort((a,b)=>(b.fav||0)-(a.fav||0)||(b.know-a.know)||(a.start??99)-(b.start??99));
+export const rankFinal=p=>[...p].sort((a,b)=>(b.fav||0)-(a.fav||0)||(a.mi!=null&&b.mi!=null?Math.round(a.mi)-Math.round(b.mi):0)||(b.know-a.know)||(a.start??99)-(b.start??99));

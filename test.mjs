@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';import{readFileSync}from'node:fs';import{onDay,openState,beachDay,weekday,asOption,nextQuestion,surprise,QUESTIONS}from'./logic.js';
+import assert from 'node:assert/strict';import{readFileSync}from'node:fs';import{onDay,openState,beachDay,weekday,asOption,nextQuestion,surprise,dogBan,miles}from'./logic.js';
 const J=n=>JSON.parse(readFileSync(new URL(`data/${n}.json`,import.meta.url))),ev=J('events'),wk=J('weekly'),pl=J('places'),ve=J('venues');
 for(const e of ev){assert.match(e.date,/^\d{4}-\d\d-\d\d$/,e.title);assert.match(e.start,/^\d\d:\d\d$/,e.title);assert.match(e.url,/^https:/,e.title);if(e.venue)assert(ve[e.venue],e.venue)}
 for(const w of wk)assert(ve[w.venue],w.venue);
@@ -16,5 +16,10 @@ let paths=0;
 for(let i=0;i<30;i++){const d=new Date(Date.UTC(2026,11,15+i,12)).toISOString().slice(0,10),all=onDay(d,ev,wk).filter(e=>!e.tags.includes('Family')&&!e.tags.includes('Meetings')).map(asOption);assert(all.length,d);assert.equal(new Set(all.map(o=>o.id)).size,all.length,'duplicate on '+d);
  for(const hour of[null,12,19]){const go=(p,a)=>{assert(p.length);assert(a.length<=5);const q=nextQuestion(p,a,hour);if(!q){paths++;return}assert(q.opts.length>1);for(const o of q.opts)go(o.left,[...a,q.id]);go(p,[...a,q.id])};go(all,[])}
  const s=surprise(all,[],18);if(s){assert(s.know);assert.notEqual(surprise(all,[s.id],18)?.id,s.id)}}
+const sp=J('spots');for(const x of sp){assert(x.at);for(let d=0;d<7;d++)assert(x.hours[d].length,x.name)}
+assert.deepEqual(dogBan('2026-12-16'),[9,16]);assert.deepEqual(dogBan('2027-04-01'),[9,18]);assert.deepEqual(dogBan('2027-10-31'),[9,18]);assert.deepEqual(dogBan('2027-11-01'),[9,16]);
+for(const n of['Wayfarer Bread & Pastry','Michi Michi'])assert(pl.find(p=>p.name==n).favorite);
+assert.equal(openState(pl.find(p=>p.name=='Michi Michi'),'2026-12-16',10).state,'closed');assert.equal(openState(pl.find(p=>p.name=='Michi Michi'),'2026-12-17',10).now,true);
+assert(Math.abs(miles([32.748,-117.16],[32.8128,-117.2686])-7.7)<.3);
 console.log('Chooser paths checked:',paths);
 console.log('All checks pass:',ev.length,'events,',wk.length,'weekly,',pl.length,'places');
